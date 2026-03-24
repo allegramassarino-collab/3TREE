@@ -1,9 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState } from 'react'
 import { motion, useSpring, useMotionValue, useTransform, animate } from 'framer-motion'
-import { getRank, getNextRank, progressToNext, DAILY_OFFERS, getTodaySubmissions, getStreak, getDailyGoal } from '@/lib/game'
+import { getRank, getNextRank, progressToNext, DAILY_OFFERS, getTodaySubmissions, getStreak, getDailyGoal, ACHIEVEMENTS, computeAchievementStats, type AchievementStats } from '@/lib/game'
 import Mascot from '@/components/Mascot'
 import ThemeToggle from '@/components/ThemeToggle'
 
@@ -64,6 +64,7 @@ export default function ProfilePage() {
   const [streak, setStreak] = useState(0)
   const [copiedCode, setCopiedCode] = useState<string | null>(null)
   const [accent, setAccent] = useState('#16a34a')
+  const [achStats, setAchStats] = useState<AchievementStats | null>(null)
 
   useEffect(() => {
     const userId = getUserId()
@@ -76,7 +77,7 @@ export default function ProfilePage() {
     const prefs = getPrefs()
     if (prefs.accent) setAccent(prefs.accent)
 
-    fetch(`${SUPABASE_URL}/rest/v1/trees?submitted_by=eq.${userId}&select=species`, {
+    fetch(`${SUPABASE_URL}/rest/v1/trees?submitted_by=eq.${userId}&select=species,details`, {
       headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
     })
       .then(r => r.json())
@@ -84,6 +85,7 @@ export default function ProfilePage() {
         if (!Array.isArray(d)) return
         setTreeCount(d.length)
         setPoints(d.reduce((s: number, t: { species: string | null }) => s + (t.species ? 15 : 5), 0))
+        setAchStats(computeAchievementStats(d))
       })
       .catch(() => setTreeCount(0))
   }, [])
@@ -348,6 +350,55 @@ export default function ProfilePage() {
             })}
           </motion.div>
         </div>
+
+        {/* Link storico alberi */}
+        <motion.div variants={fadeUp}>
+          <Link href="/my-trees" className="bg-white border border-stone-100 rounded-3xl p-4 flex items-center gap-3 shadow-sm hover:bg-stone-50 transition-colors block">
+            <div className="w-10 h-10 bg-green-50 rounded-2xl flex items-center justify-center text-xl shrink-0">🌳</div>
+            <div>
+              <p className="text-stone-800 font-bold text-sm">I miei alberi</p>
+              <p className="text-stone-400 text-xs">Storico e dettagli di ogni albero censito</p>
+            </div>
+            <span className="ml-auto text-stone-300 text-lg">→</span>
+          </Link>
+        </motion.div>
+
+        {/* Achievement */}
+        {achStats && (
+          <motion.div variants={fadeUp}>
+            <div className="flex items-center justify-between px-1 mb-3">
+              <h2 className="text-stone-800 font-bold">Achievement</h2>
+              <span className="text-stone-400 text-xs">
+                {ACHIEVEMENTS.filter(a => a.check(achStats)).length}/{ACHIEVEMENTS.length}
+              </span>
+            </div>
+            <div className="grid grid-cols-4 gap-2">
+              {ACHIEVEMENTS.map((ach, i) => {
+                const unlocked = ach.check(achStats)
+                return (
+                  <motion.div
+                    key={ach.id}
+                    initial={{ opacity: 0, scale: 0.7 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: i * 0.04, type: 'spring', stiffness: 400, damping: 22 }}
+                    className="flex flex-col items-center gap-1 py-3 rounded-2xl border text-center"
+                    style={{
+                      backgroundColor: unlocked ? ach.bgColor : '#f5f5f4',
+                      borderColor: unlocked ? ach.color + '30' : '#e7e5e4',
+                      opacity: unlocked ? 1 : 0.5,
+                    }}
+                    title={ach.description}
+                  >
+                    <span className="text-2xl">{unlocked ? ach.icon : '🔒'}</span>
+                    <p className="text-stone-600 text-xs font-semibold leading-tight px-1" style={{ fontSize: 10 }}>
+                      {ach.title}
+                    </p>
+                  </motion.div>
+                )
+              })}
+            </div>
+          </motion.div>
+        )}
 
         <motion.div variants={fadeUp} whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.98 }}>
           <Link href="/submit" className="w-full h-14 rounded-2xl bg-green-600 hover:bg-green-500 text-white font-bold text-lg flex items-center justify-center transition-colors shadow-md shadow-green-100">
