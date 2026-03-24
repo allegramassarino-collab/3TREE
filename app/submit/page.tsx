@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
+import { motion, AnimatePresence } from 'framer-motion'
 import { getRank, getNextRank, pointsForSubmission, recordSubmission } from '@/lib/game'
 
 type TreeDetails = {
@@ -114,22 +115,34 @@ export default function SubmitPage() {
 
     return (
       <div className="flex flex-col min-h-screen bg-stone-50">
-        {/* Top bar */}
         <div className="flex items-center px-5 pt-6 pb-2">
           <Link href="/map" className="text-stone-400 text-2xl">←</Link>
         </div>
 
-        <div className="flex flex-col items-center px-6 pt-4 pb-10 gap-5">
+        <motion.div
+          className="flex flex-col items-center px-6 pt-4 pb-10 gap-5"
+          initial="hidden"
+          animate="visible"
+          variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.09 } } }}
+        >
           {/* Rank up */}
           {rankUp && (
-            <div className="bg-amber-50 border border-amber-300 rounded-2xl px-5 py-3 text-center w-full">
+            <motion.div
+              initial={{ opacity: 0, y: -20, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+              className="bg-amber-50 border border-amber-300 rounded-2xl px-5 py-3 text-center w-full"
+            >
               <p className="text-amber-600 font-bold text-xs uppercase tracking-wide">Nuovo rango!</p>
               <p className="text-stone-800 text-lg font-black mt-0.5">{rank.icon} {rank.name}</p>
-            </div>
+            </motion.div>
           )}
 
-          {/* Risultato principale — quello che interessa davvero */}
-          <div className="w-full bg-white rounded-3xl shadow-sm border border-stone-100 overflow-hidden">
+          {/* Risultato principale */}
+          <motion.div
+            variants={{ hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 360, damping: 26 } } }}
+            className="w-full bg-white rounded-3xl shadow-sm border border-stone-100 overflow-hidden"
+          >
             {preview && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={preview} alt="Albero" className="w-full h-48 object-cover" />
@@ -144,40 +157,53 @@ export default function SubmitPage() {
                     <p className="text-stone-400 text-xs italic">{result.species}</p>
                   )}
                 </div>
-                <div className="bg-green-50 border border-green-200 rounded-xl px-3 py-1.5 text-right shrink-0 ml-3">
+                <motion.div
+                  initial={{ scale: 0, rotate: -15 }}
+                  animate={{ scale: 1, rotate: 0 }}
+                  transition={{ type: 'spring', stiffness: 500, damping: 18, delay: 0.2 }}
+                  className="bg-green-50 border border-green-200 rounded-xl px-3 py-1.5 text-right shrink-0 ml-3"
+                >
                   <p className="text-green-700 font-black text-xl">+{pointsEarned}</p>
                   <p className="text-green-500 text-xs">punti</p>
-                </div>
+                </motion.div>
               </div>
 
-              {/* Salute — l'unica metrica che mostro subito */}
               {hs != null && (
                 <div className="mt-4">
                   <div className="flex justify-between text-xs mb-1">
                     <span className="text-stone-400">Salute</span>
                     <span className={`font-bold ${hs >= 8 ? 'text-green-600' : hs >= 5 ? 'text-amber-500' : 'text-red-500'}`}>{hs}/10</span>
                   </div>
-                  <div className="w-full bg-stone-100 rounded-full h-2">
-                    <div className={`h-2 rounded-full ${hs >= 8 ? 'bg-green-500' : hs >= 5 ? 'bg-amber-400' : 'bg-red-400'}`} style={{ width: `${hs * 10}%` }} />
+                  <div className="w-full bg-stone-100 rounded-full h-2 overflow-hidden">
+                    <motion.div
+                      className={`h-2 rounded-full ${hs >= 8 ? 'bg-green-500' : hs >= 5 ? 'bg-amber-400' : 'bg-red-400'}`}
+                      initial={{ width: 0 }}
+                      animate={{ width: `${hs * 10}%` }}
+                      transition={{ duration: 0.8, ease: 'easeOut', delay: 0.3 }}
+                    />
                   </div>
                   {d?.health_notes && <p className="text-amber-600 text-xs mt-1.5">⚠️ {d.health_notes}</p>}
                 </div>
               )}
 
-              {/* Progress rank */}
               {nextRank && (
                 <div className="mt-4 pt-4 border-t border-stone-100">
                   <div className="flex justify-between text-xs text-stone-400 mb-1">
                     <span>{rank.icon} {rank.name}</span>
                     <span>→ {nextRank.icon} {nextRank.name} a {nextRank.minTrees}</span>
                   </div>
-                  <div className="w-full bg-stone-100 rounded-full h-1.5">
-                    <div className="h-1.5 rounded-full bg-green-500" style={{ width: `${Math.min(100, Math.round((newCount / nextRank.minTrees) * 100))}%` }} />
+                  <div className="w-full bg-stone-100 rounded-full h-1.5 overflow-hidden">
+                    <motion.div
+                      className="h-1.5 rounded-full bg-green-500"
+                      initial={{ width: 0 }}
+                      animate={{ width: `${Math.min(100, Math.round((newCount / nextRank.minTrees) * 100))}%` }}
+                      transition={{ duration: 0.9, ease: 'easeOut', delay: 0.5 }}
+                    />
                   </div>
                 </div>
               )}
             </div>
-          </div>
+          </motion.div>
 
           {/* Dettagli collassabili */}
           {d && (
@@ -236,16 +262,26 @@ export default function SubmitPage() {
             </div>
           )}
 
-          {/* Azioni — 2 bottoni chiari */}
-          <div className="flex gap-3 w-full">
-            <Link href="/map" className="flex-1 h-12 rounded-2xl bg-green-600 hover:bg-green-500 text-white font-bold flex items-center justify-center transition-colors">
-              Vedi sulla mappa
-            </Link>
-            <button onClick={reset} className="flex-1 h-12 rounded-2xl bg-white border border-stone-200 hover:bg-stone-50 text-stone-700 font-semibold transition-colors">
+          {/* Azioni — 2 bottoni */}
+          <motion.div
+            variants={{ hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 340, damping: 26 } } }}
+            className="flex gap-3 w-full"
+          >
+            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.96 }} className="flex-1">
+              <Link href="/map" className="h-12 rounded-2xl bg-green-600 hover:bg-green-500 text-white font-bold flex items-center justify-center transition-colors w-full block">
+                Vedi sulla mappa
+              </Link>
+            </motion.div>
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.96 }}
+              onClick={reset}
+              className="flex-1 h-12 rounded-2xl bg-white border border-stone-200 hover:bg-stone-50 text-stone-700 font-semibold transition-colors"
+            >
               Nuovo albero
-            </button>
-          </div>
-        </div>
+            </motion.button>
+          </motion.div>
+        </motion.div>
       </div>
     )
   }
@@ -292,38 +328,46 @@ export default function SubmitPage() {
 
       {/* Barra inferiore */}
       <div className="p-4 pb-8 flex flex-col gap-3">
-        {error && (
-          <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-red-600 text-sm text-center">
-            {error}
-          </div>
-        )}
+        <AnimatePresence>
+          {error && (
+            <motion.div
+              initial={{ opacity: 0, x: -8 }}
+              animate={{ opacity: 1, x: [0, -6, 6, -4, 4, 0] }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.45 }}
+              className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-red-600 text-sm text-center"
+            >
+              {error}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {!photo && (
           <Link href="/tutorial" className="text-white/50 text-xs text-center">
-            Come fotografare per l'AI →
+            Come fotografare per l&apos;AI →
           </Link>
         )}
 
         {photo && (
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            className="text-white/70 text-sm text-center"
-          >
+          <button onClick={() => fileInputRef.current?.click()} className="text-white/70 text-sm text-center">
             Rifai la foto
           </button>
         )}
 
-        <button
+        <motion.button
           onClick={handleSubmit}
           disabled={!canSubmit || isAnalyzing}
-          className={`w-full h-14 rounded-2xl font-bold text-lg transition-all ${
-            canSubmit ? 'bg-green-500 text-white shadow-lg shadow-green-900/40 active:scale-95' :
+          whileTap={canSubmit ? { scale: 0.95 } : {}}
+          animate={isAnalyzing ? { opacity: [1, 0.6, 1] } : {}}
+          transition={isAnalyzing ? { repeat: Infinity, duration: 1.2 } : {}}
+          className={`w-full h-14 rounded-2xl font-bold text-lg transition-colors ${
+            canSubmit ? 'bg-green-500 text-white shadow-lg shadow-green-900/40' :
             isAnalyzing ? 'bg-green-700 text-white/70' :
             'bg-white/10 text-white/30'
           }`}
         >
           {isAnalyzing ? '🤖 Analisi AI in corso…' : !photo ? 'Scatta una foto' : !coords ? 'Attendendo GPS…' : 'Analizza e salva'}
-        </button>
+        </motion.button>
       </div>
     </div>
   )
