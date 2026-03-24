@@ -22,6 +22,19 @@ export const viewport: Viewport = {
   maximumScale: 1,
 }
 
+// Script iniettato prima dell'idratazione per evitare flash del tema sbagliato
+const themeInitScript = `
+(function() {
+  try {
+    var prefs = JSON.parse(localStorage.getItem('3tree_ui_prefs') || '{}');
+    var theme = prefs.theme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    var accent = prefs.accent;
+    if (accent) document.documentElement.style.setProperty('--accent', accent);
+  } catch(e) {}
+})();
+`
+
 export default function RootLayout({
   children,
 }: {
@@ -32,8 +45,10 @@ export default function RootLayout({
       <head>
         <link rel="apple-touch-icon" href="/icon-192.png" />
         <meta name="mobile-web-app-capable" content="yes" />
+        {/* Tema init — must be before any render to avoid FOUC */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className={`${geist.className} h-full bg-stone-950 text-white`}>
+      <body className={`${geist.className} h-full bg-stone-50 text-stone-900`}>
         {children}
       </body>
     </html>
