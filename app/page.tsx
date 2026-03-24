@@ -6,6 +6,7 @@ import { motion } from 'framer-motion'
 import { getRank, getNextRank, progressToNext, getTodaySubmissions, DAILY_OFFERS } from '@/lib/game'
 import Mascot from '@/components/Mascot'
 import ThemeToggle from '@/components/ThemeToggle'
+import OnboardingTooltips from '@/components/OnboardingTooltips'
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
@@ -72,6 +73,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-stone-50">
+      <OnboardingTooltips />
 
       {/* Nav */}
       <nav className="flex items-center justify-between px-5 py-4 bg-white border-b border-stone-100 shadow-sm">
@@ -79,9 +81,9 @@ export default function Home() {
         <div className="flex items-center gap-1">
           <ThemeToggle />
           <Link href="/leaderboard" className="text-stone-500 text-sm px-3 py-1.5 hover:bg-stone-50 rounded-lg">🏆</Link>
-          <Link href="/profile" className="text-stone-500 text-sm px-3 py-1.5 hover:bg-stone-50 rounded-lg">👤</Link>
+          <Link href="/profile" data-tip="profile" className="text-stone-500 text-sm px-3 py-1.5 hover:bg-stone-50 rounded-lg">👤</Link>
           <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.95 }}>
-            <Link href="/submit" className="bg-green-600 text-white text-sm font-bold px-4 py-2 rounded-xl block">
+            <Link href="/submit" data-tip="add" className="bg-green-600 text-white text-sm font-bold px-4 py-2 rounded-xl block">
               + Albero
             </Link>
           </motion.div>
@@ -100,7 +102,7 @@ export default function Home() {
           <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
           <div className="absolute bottom-4 left-4 right-4 flex gap-2">
             <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.96 }} className="flex-1">
-              <Link href="/map" className="h-10 bg-white rounded-xl font-bold text-sm text-stone-800 flex items-center justify-center shadow w-full">
+              <Link href="/map" data-tip="map" className="h-10 bg-white rounded-xl font-bold text-sm text-stone-800 flex items-center justify-center shadow w-full">
                 Esplora la mappa
               </Link>
             </motion.div>
